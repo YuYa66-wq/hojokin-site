@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { citiesWithData, subsidiesForCity, verifiedNational, equipment, affiliates, todayJST } from '../../lib/data.js';
+import { amountLabel, periodStatus, statusText } from '../../lib/calc.js';
+
+export function getStaticPaths() {
+  return citiesWithData.map((c) => ({ params: { city: c.slug }, props: { city: c } }));
+}
+const { city } = Astro.props;
+const list = subsidiesForCity(city.slug);
+const today = todayJST(); // ビルド日時点の状況。週1回の再ビルドで更新される
+const eqs = [...new Set(list.flatMap((s) => s.items.map((i) => i.equipment)))];
+const year = Math.max(...list.map((s) => s.fiscalYear));
+const eqNames = eqs.map((e) => equipment[e].name).join('・');
+const combineText = { yes: '併用できる（公式資料に記載あり）', no: '併用できない', unknown: '公式資料に記載なし（市に確認が必要）' };
+---
+<Base title={`${city.name}の${eqNames}の補助金【${year}年度】国の制度との併用も`} description={`${city.name}で使える${eqNames}の補助金の金額・期限・条件と、国の補助金と併用できるかをまとめました。公式情報へのリンクと確認日つき。`}>
+  <h1>{city.name}の住宅設備の補助金（{year}年度）</h1>
+  <p>{city.name}で使える{eqNames}の補助金です。国の補助金と合わせた額は<a href="/">トップの計算ツール</a>で確かめられます。</p>
+
+  {list.map((s) => (
+    <section class="card">
+      <h2>{s.program}</h2>
+      <p><strong>{statusText[periodStatus(s.period, today)]}</strong>　受付期間：{s.period.start} 〜 {s.period.end}</p>
+      {s.periodNote && <p class="note">{s.periodNote}</p>}
+      <table>
+        <tr><th>設備</th><th>補助額</th><th>補足</th></tr>
+        {s.items.map((it) => (
+          <tr><td>{equipment[it.equipment].name}</td><td>{amountLabel(it.amount, equipment[it.equipment].unit)}</td><td>{it.note}</td></tr>
+        ))}
+      </table>
+      <h3>主な条件</h3>
+      <ul>{s.conditions.map((c) => <li>{c}</li>)}</ul>
+      <p>国の補助金との併用：{combineText[s.combineWithNational] ?? '要確認'}</p>
+      <p class="note">出典：<a href={s.sourceUrl} rel="nofollow noopener" target="_blank">{city.name}の公式情報</a>（確認日 {s.checkedAt}{s.sourceUpdated ? `、ページ更新日 ${s.sourceUpdated}` : ''}）</p>
+    </section>
+  ))}
+
+  <h2>あわせて使える可能性のある国の補助金</h2>
+  <ul>
+    {verifiedNational.map((n) => (
+      <li><a href={n.sourceUrl} rel="nofollow noopener" target="_blank">{n.program}</a>：{n.periodNote}（{statusText[periodStatus(n.period, today)]}、確認日 {n.checkedAt}）</li>
+    ))}
+  </ul>
+
+  <h2>見積もりを取る前に</h2>
+  <p>補助金によっては「工事の前に申請が必要」なものと「設置後に申請する」ものがあります。順番を間違えると受け取れないので、<a href="/checklist/">無料のチェックリスト</a>で確認してください。</p>
+  {eqs.filter((e) => affiliates[e]?.url).map((e) => (
+    <p><a class="cta" href={affiliates[e].url} rel="sponsored noopener" target="_blank">{affiliates[e].label}</a> <span class="note">広告</span></p>
+  ))}
+</Base>

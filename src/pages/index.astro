@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import { cities, citiesWithData, verifiedSubsidies, verifiedNational, equipment, affiliates } from '../lib/data.js';
+const payload = { cities, subsidies: verifiedSubsidies, national: verifiedNational, equipment, affiliates };
+---
+<Base title="静岡県の給湯器・太陽光・蓄電池の補助金｜国と市を合わせていくら？" description="静岡県内の市町ごとに、エコキュート・太陽光発電・蓄電池などの補助金を国の制度と合わせて計算できます。公式情報へのリンクと確認日つき。">
+  <h1>静岡県の住宅設備の補助金、国と市を合わせていくらもらえる？</h1>
+  <p>市町と設備を選ぶと、使える補助金と合計額の目安を出します。国と市の補助金は「両方もらえる」場合と「どちらか一方だけ」の場合があり、ここで差がつきます。</p>
+
+  <div class="card" id="calc">
+    <label for="city">お住まいの市町</label>
+    <select id="city">
+      {cities.map((c) => <option value={c.slug}>{c.name}</option>)}
+    </select>
+    <label for="eq">設置したい設備</label>
+    <select id="eq">
+      {Object.entries(equipment).map(([k, v]) => <option value={k}>{v.name}</option>)}
+    </select>
+    <div id="capWrap">
+      <label for="cap">容量（<span id="unit"></span>）</label>
+      <input id="cap" type="number" min="0" step="0.1" placeholder="例：4.5" />
+    </div>
+    <div id="result" aria-live="polite"></div>
+  </div>
+
+  <h2>市町別の補助金一覧</h2>
+  <p class="note">確認が済んだ市町から順に掲載しています（現在 {citiesWithData.length} / {cities.length} 市町）。</p>
+  <ul>
+    {citiesWithData.map((c) => <li><a href={`/shizuoka/${c.slug}/`}>{c.name}の補助金</a></li>)}
+  </ul>
+
+  <script id="payload" type="application/json" set:html={JSON.stringify(payload)}></script>
+  <script>
+    import { calcAmount, amountLabel, periodStatus, statusText } from '../lib/calc.js';
+    const data = JSON.parse(document.getElementById('payload').textContent);
+    const $ = (id) => document.getElementById(id);
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const yen = (n) => `${n.toLocaleString('ja-JP')}円`;
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function render() {
+      const city = $('city').value, eq = $('eq').value, unit = data.equipment[eq].unit;
+      $('capWrap').style.display = unit ? '' : 'none';
+      $('unit').textContent = unit || '';
+      const capacity = parseFloat($('cap').value) || 0;
+      const rows = [];
+      for (const s of data.subsidies.filter((s) => s.city === city)) {
+        for (const it of s.items.filter((i) => i.equipment === eq)) {
+          rows.push({ kind: 'city', name: s.program, status: periodStatus(s.period, today), amt: calcAmount(it.amount, { capacity }), label: amountLabel(it.amount, unit), note: it.note, combine: s.combineWithNational, url: s.sourceUrl, checked: s.checkedAt });
+        }
+      }
+      for (const n of data.national) {
+        for (const it of n.items.filter((i) => i.equipment === eq)) {
+          rows.push({ kind: 'national', name: n.program, status: periodStatus(n.period, today), amt: calcAmount(it.amount, { capacity }), label: amountLabel(it.amount, unit), note: it.note, url: n.sourceUrl, checked: n.checkedAt });
+        }
+      }
+      const cityName = data.cities.find((c) => c.slug === city).name;
+      const hasCityData = data.subsidies.some((s) => s.city === city);
+      let html = '';
+      if (!rows.length) {
+        html = `<p>${esc(cityName)}の${esc(data.equipment[eq].name)}について、確認済みの補助金はまだ掲載していません。${hasCityData ? '' : 'この市町は調査中です。'}</p>`;
+      } else {
+        html += '<table><tr><th>制度</th><th>補助額</th><th>状況</th></tr>';
+        for (const r of rows) {
+          html += `<tr><td>${r.kind === 'national' ? '国：' : '市町：'}<a href="${esc(r.url)}" rel="nofollow noopener" target="_blank">${esc(r.name)}</a><div class="note">${esc(r.note || '')}（確認日 ${esc(r.checked)}）</div></td><td>${r.amt != null ? yen(r.amt) : esc(r.label)}</td><td>${esc(statusText[r.status])}</td></tr>`;
+        }
+        html += '</table>';
+        const open = rows.filter((r) => r.status === 'open' && r.amt != null);
+        const c = open.filter((r) => r.kind === 'city'), n = open.filter((r) => r.kind === 'national');
+        if (c.length && n.length) {
+          const cMax = Math.max(...c.map((r) => r.amt)), nMax = Math.max(...n.map((r) => r.amt));
+          const combine = c[0].combine;
+          if (combine === 'yes') html += `<p><strong>国と市を合わせて最大 ${yen(cMax + nMax)}</strong>（併用できると公式資料に記載あり）</p>`;
+          else if (combine === 'no') html += `<p><strong>国と市は併用できません。</strong>多いほうは ${yen(Math.max(cMax, nMax))} です。</p>`;
+          else html += `<p class="warn">国と市の併用ができるかは公式資料に書かれていません。両方使えれば最大 ${yen(cMax + nMax)}、片方だけなら ${yen(Math.max(cMax, nMax))}。申請前に市町に確認してください。</p>`;
+        } else if (open.length) {
+          html += `<p><strong>いま受付中の補助：最大 ${yen(Math.max(...open.map((r) => r.amt)))}</strong></p>`;
+        }
+        if (rows.some((r) => r.amt == null && r.label.includes('1'))) html += '<p class="note">容量を入れると金額を計算します。</p>';
+      }
+      const aff = data.affiliates[eq];
+      if (aff && aff.url) html += `<p><a class="cta" href="${esc(aff.url)}" rel="sponsored noopener" target="_blank">${esc(aff.label)}</a> <span class="note">広告</span></p>`;
+      $('result').innerHTML = html;
+    }
+    ['city', 'eq', 'cap'].forEach((id) => $(id).addEventListener('input', render));
+    render();
+  </script>
+</Base>

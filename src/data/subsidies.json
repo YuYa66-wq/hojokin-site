@@ -1,0 +1,51 @@
+[
+  {
+    "id": "hamamatsu-souene-2026",
+    "city": "hamamatsu",
+    "program": "創エネ・省エネ・蓄エネ型住宅推進事業費補助金",
+    "fiscalYear": 2026,
+    "period": { "start": "2026-05-01", "end": "2027-03-15" },
+    "periodNote": "工事完了日または支払完了日が2026年3月16日〜2027年3月15日のもの。設置後に申請",
+    "items": [
+      { "equipment": "battery",      "amount": { "type": "fixed", "value": 80000 }, "note": "上限8万円" },
+      { "equipment": "v2h",          "amount": { "type": "fixed", "value": 80000 }, "note": "上限8万円" },
+      { "equipment": "enefarm",      "amount": { "type": "fixed", "value": 50000 }, "note": "上限5万円" },
+      { "equipment": "solarThermal", "amount": { "type": "fixed", "value": 20000 }, "note": "上限2万円" },
+      { "equipment": "solar",        "amount": { "type": "fixed", "value": 20000 }, "note": "3kW以上で、蓄電池またはV2Hと同時に申請する場合のみ" }
+    ],
+    "conditions": [
+      "市内の戸建住宅に新品を設置する（賃貸住宅は対象外）",
+      "市税を完納している",
+      "同じ種類の補助金を市から受けたことがない",
+      "原則「はままつ太陽光発電クラブ」への入会が必要",
+      "予算を超えた場合は申請者で按分（減額）される"
+    ],
+    "combineWithNational": "unknown",
+    "sourceUrl": "https://www.city.hamamatsu.shizuoka.jp/shin-ene/smart_hojyo/hojokin.html",
+    "sourceUpdated": "2026-11-16",
+    "checkedAt": "2026-12-14",
+    "verified": true
+  },
+  {
+    "id": "fuji-zerocarbon-2026",
+    "city": "fuji",
+    "program": "富士市市民ゼロカーボンチャレンジ補助金",
+    "fiscalYear": 2026,
+    "period": { "start": "2026-04-01", "end": "2027-02-26" },
+    "periodNote": "工事の前に事業計画書を出して承認を受ける必要がある（着工後は対象外）。予算を超えると早く締め切られることがある",
+    "items": [
+      { "equipment": "solar",   "amount": { "type": "perUnit", "value": 40000, "cap": 200000 }, "note": "1kWあたり4万円、上限20万円。子育て・若者世帯は1kWあたり+1万円（上限+5万円）" },
+      { "equipment": "battery", "amount": { "type": "fixed", "value": 50000 }, "note": "定額5万円。子育て・若者世帯は+1万円" },
+      { "equipment": "v2h",     "amount": { "type": "fixed", "value": 50000 }, "note": "蓄電池と同じ枠で定額5万円" }
+    ],
+    "conditions": [
+      "工事の前に事業計画書を提出し承認を受ける",
+      "完了報告は事業完了から1か月以内、または承認年度の3月末日の早いほう",
+      "市の他の補助金と対象が重なる場合は併用できない"
+    ],
+    "combineWithNational": "yes",
+    "sourceUrl": "https://www.city.fuji.shizuoka.jp/documents/4055/00-01_gaiyou_sinseinotebiki.pdf",
+    "checkedAt": "2026-12-14",
+    "verified": true
+  }
+]

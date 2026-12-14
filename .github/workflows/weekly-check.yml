@@ -1,0 +1,47 @@
+name: 補助金ページの週次チェック
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'   # 毎週月曜 9:00（日本時間）
+  workflow_dispatch:       # Actions画面から手動でも実行できる
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 公式ページを確認（変更なし・裏づけありは自動反映）
+        id: check
+        run: node scripts/check-sources.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: 自動反映分をそのまま公開（Cloudflareが自動で作り直す）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/subsidies.json data/snapshots/hashes.json
+          git diff --cached --quiet || (git commit -m "週次チェック：確認日の更新と自動反映" && git push)
+
+      - name: 確認待ちの変更を書き込む
+        if: steps.check.outputs.review != '0'
+        run: node scripts/apply-review.mjs
+
+      - name: 確認待ちをプルリクエストにする（GitHubからメールが届く。正しければMergeを押すだけ）
+        if: steps.check.outputs.review != '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: weekly-review
+          title: 補助金ページの変更（要確認）
+          body-path: data/proposed/SUMMARY.md
+          commit-message: 週次チェック：確認待ちの変更
+          add-paths: |
+            src/data/subsidies.json

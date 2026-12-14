@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="住宅設備の補助金 申請前チェックリスト（無料・印刷用）" description="エコキュート・太陽光・蓄電池などの補助金で、申請の順番や必要書類の準備漏れを防ぐための無料チェックリストです。">
+  <h1>補助金の申請前チェックリスト（無料）</h1>
+  <p>印刷するか、スマホで開いたまま使ってください。申請書の書き方ではなく、<strong>取りこぼしを防ぐための確認項目</strong>です。申請書の作成は、ご本人か登録された施工業者が行ってください。</p>
+
+  <h2>1. 工事の前に確認すること</h2>
+  <ul>
+    <li><input type="checkbox" /> その補助金は「工事の前に申請（事前承認）」か「設置後に申請」か</li>
+    <li><input type="checkbox" /> 受付期間と、予算がなくなり次第終わるかどうか</li>
+    <li><input type="checkbox" /> 国の補助金と市町の補助金を併用できるか</li>
+    <li><input type="checkbox" /> 施工業者が国の制度の登録事業者か（国の制度は業者経由で申請するものが多い）</li>
+    <li><input type="checkbox" /> 対象になる機種・性能の条件を満たすか（見積書に型番を書いてもらう）</li>
+    <li><input type="checkbox" /> 住民票・市税の納付など、申請者の条件を満たすか</li>
+  </ul>
+
+  <h2>2. 手元にそろえておく書類（一般的な例）</h2>
+  <ul>
+    <li><input type="checkbox" /> 見積書・契約書（型番と金額がわかるもの）</li>
+    <li><input type="checkbox" /> 工事前・工事後の写真（撮り忘れが多い）</li>
+    <li><input type="checkbox" /> 領収書（支払日が対象期間内か）</li>
+    <li><input type="checkbox" /> 機器の保証書や性能がわかる資料</li>
+    <li><input type="checkbox" /> 住民票や納税証明書（市町が求める場合）</li>
+  </ul>
+  <p class="note">必要な書類は制度ごとに違います。最終的には各制度の公式の手引きで確認してください。</p>
+
+  <h2>3. 日付をメモする欄</h2>
+  <table>
+    <tr><th>項目</th><th>日付</th></tr>
+    <tr><td>申請（または事前申請）の締切</td><td></td></tr>
+    <tr><td>工事の予定日</td><td></td></tr>
+    <tr><td>支払日</td><td></td></tr>
+    <tr><td>完了報告の締切</td><td></td></tr>
+  </table>
+  <p><button onclick="window.print()">このページを印刷する</button></p>
+</Base>

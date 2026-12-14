@@ -1,0 +1,33 @@
+[
+  {
+    "id": "kyutou-shoene-2026",
+    "program": "給湯省エネ2026事業（国・経済産業省）",
+    "period": { "start": "2025-11-28", "end": "2026-12-31" },
+    "periodNote": "予算上限に達し次第終了。遅くとも2026年12月31日まで",
+    "items": [
+      { "equipment": "ecocute", "amount": { "type": "fixed", "value": 70000 }, "note": "基本額7万円。性能の高い機種は+3万円、電気温水器などの撤去で+2万円（最大12万円）" },
+      { "equipment": "hybrid",  "amount": { "type": "fixed", "value": 120000 }, "note": "主な金額。機種の性能で変わる" },
+      { "equipment": "enefarm", "amount": { "type": "fixed", "value": 170000 }, "note": "主な金額" }
+    ],
+    "sourceUrl": "https://kyutou-shoene2026.meti.go.jp/",
+    "sourceUrls": [
+      "https://www.meti.go.jp/press/2025/11/20251128004/20251128004-1.pdf",
+      "https://www.mitsubishielectric.co.jp/ldg/ja/information/subsidy/kyutou-shoene/index.html"
+    ],
+    "checkedAt": "2026-12-14",
+    "verified": true
+  },
+  {
+    "id": "mado-renovation-2026",
+    "program": "先進的窓リノベ2026事業（国・環境省）",
+    "period": { "start": "2025-11-28", "end": "2026-12-31" },
+    "periodNote": "終了日は公式サイトで確認。予算上限に達し次第終了",
+    "items": [
+      { "equipment": "window", "amount": { "type": "variable", "max": 1000000 }, "note": "窓の大きさ・性能・枚数で決まる。1戸あたり上限100万円" }
+    ],
+    "sourceUrl": "https://window-renovation2026.env.go.jp/",
+    "sourceUrls": [ "https://www.meti.go.jp/press/2025/11/20251128004/20251128004-1.pdf" ],
+    "checkedAt": "2026-12-14",
+    "verified": false
+  }
+]

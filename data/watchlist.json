@@ -1,0 +1,7 @@
+{
+  "_説明": "まだ掲載していない市町の、補助金の公式ページURL。見つけたらここに足すと、週1回の確認対象になる",
+  "pages": [
+    { "city": "numazu", "url": "https://www.city.numazu.shizuoka.jp/kurashi/todokede/shinsei/item/252e.pdf" },
+    { "city": "fuji", "url": "https://www.city.fuji.shizuoka.jp/documents/4062/rn2ola000004lznc_1.pdf", "memo": "給湯器の補助（令和7年度版）。令和8年度版を探す" }
+  ]
+}

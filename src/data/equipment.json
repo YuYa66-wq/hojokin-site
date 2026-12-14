@@ -1,0 +1,10 @@
+{
+  "ecocute":   { "name": "エコキュート",           "unit": null },
+  "hybrid":    { "name": "ハイブリッド給湯機",     "unit": null },
+  "enefarm":   { "name": "エネファーム",           "unit": null },
+  "solar":     { "name": "太陽光発電",             "unit": "kW" },
+  "battery":   { "name": "家庭用蓄電池",           "unit": "kWh" },
+  "v2h":       { "name": "V2H充放電設備",          "unit": null },
+  "solarThermal": { "name": "太陽熱利用システム", "unit": null },
+  "window":    { "name": "断熱窓・内窓",           "unit": null }
+}
