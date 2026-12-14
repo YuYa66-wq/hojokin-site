@@ -19,9 +19,7 @@
 
 1. **GitHub** のアカウントを作る（ユーザー名は匿名のものに）。設定の「Emails」で「Keep my email addresses private」をオンにする
 2. 新しい**公開リポジトリ**を作り、このフォルダの中身をアップロードする（Claudeに手伝ってもらえます）
-3. **Cloudflare** のアカウントを作り、Workers & Pages → Pages → GitHubと接続 → このリポジトリを選ぶ
-   - ビルドコマンド：`npm run build`　出力先：`dist`
-   - 環境変数 `SITE_URL` に、発行された `https://○○.pages.dev` を入れる
+3. **Cloudflare**（済）Workers & Pages の「hojokin-site」としてGitHubとつないである。公開URLは https://hojokin-site.shizuoka-hojo.workers.dev 。`main` に変更が入るたびに自動でビルド・公開される（設定は `wrangler.jsonc`、ビルド変数 `SITE_URL` は設定済み）
 4. **Google AI Studio** でGeminiのAPIキーを作り、GitHubのリポジトリ → Settings → Secrets and variables → Actions に `GEMINI_API_KEY` として登録する
 5. （設定不要）毎週の確認日の更新がGitHubに入るたびに、Cloudflareが自動でサイトを作り直す。これで「受付終了」などの表示も最新になる
 6. **Google Search Console** に公開URLを登録し、`/sitemap-index.xml` を送る
