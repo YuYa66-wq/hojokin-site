@@ -110,5 +110,64 @@
     "sourceUrl": "https://www.city.fuji.shizuoka.jp/documents/4055/00-01_gaiyou_sinseinotebiki.pdf",
     "checkedAt": "2026-12-15",
     "verified": true
+  },
+  {
+    "id": "numazu-8c92af-2026",
+    "city": "numazu",
+    "program": "沼津市住宅用新エネ・省エネ機器設置費及び省エネリフォーム費補助金",
+    "fiscalYear": 2026,
+    "period": {
+      "start": "2026-04-01",
+      "end": "2027-03-12"
+    },
+    "periodNote": "",
+    "items": [
+      {
+        "equipment": "battery",
+        "amount": {
+          "type": "fixed",
+          "value": 100000
+        },
+        "note": ""
+      },
+      {
+        "equipment": "enefarm",
+        "amount": {
+          "type": "fixed",
+          "value": 40000
+        },
+        "note": ""
+      },
+      {
+        "equipment": "solar",
+        "amount": {
+          "type": "fixed",
+          "value": 100000
+        },
+        "note": ""
+      },
+      {
+        "equipment": "v2h",
+        "amount": {
+          "type": "fixed",
+          "value": 100000
+        },
+        "note": ""
+      },
+      {
+        "equipment": "window",
+        "amount": {
+          "type": "perUnit",
+          "value": 5000,
+          "cap": 40000
+        },
+        "note": ""
+      }
+    ],
+    "conditions": [],
+    "combineWithNational": "yes",
+    "sourceUrl": "https://www.city.numazu.shizuoka.jp/kurashi/todokede/shinsei/item/252e.pdf",
+    "checkedAt": "2026-12-15",
+    "verified": true
   }
 ]
