@@ -1,9 +1,4 @@
 {
   "_説明": "まだ掲載していない市町の、補助金の公式ページURL。見つけたらここに足すと、週1回の確認対象になる",
-  "pages": [
-    {
-      "city": "numazu",
-      "url": "https://www.city.numazu.shizuoka.jp/kurashi/todokede/shinsei/item/252e.pdf"
-    }
-  ]
+  "pages": []
 }

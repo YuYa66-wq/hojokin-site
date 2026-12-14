@@ -110,5 +110,60 @@
     "sourceUrl": "https://www.city.fuji.shizuoka.jp/documents/4055/00-01_gaiyou_sinseinotebiki.pdf",
     "checkedAt": "2026-12-15",
     "verified": true
+  },
+  {
+    "id": "numazu-shinene-2026",
+    "city": "numazu",
+    "program": "沼津市住宅用新エネ・省エネ機器設置費及び省エネリフォーム費補助金",
+    "fiscalYear": 2026,
+    "period": {
+      "start": "2026-04-01",
+      "end": "2027-03-12"
+    },
+    "periodNote": "工事に着工する14日前までに申請が必要。予算がなくなり次第終了。実績報告は完了から30日以内（最終2027年3月31日）",
+    "items": [
+      {
+        "equipment": "battery",
+        "amount": {
+          "type": "fixed",
+          "value": 100000
+        },
+        "note": "太陽光発電と同時に設置する場合のみ。太陽光とセットで一律10万円（太陽光単独は対象外）"
+      },
+      {
+        "equipment": "v2h",
+        "amount": {
+          "type": "fixed",
+          "value": 100000
+        },
+        "note": "太陽光発電と同時に設置する場合のみ。太陽光とセットで一律10万円"
+      },
+      {
+        "equipment": "enefarm",
+        "amount": {
+          "type": "fixed",
+          "value": 40000
+        },
+        "note": "一律4万円"
+      },
+      {
+        "equipment": "window",
+        "amount": {
+          "type": "variable",
+          "max": 40000
+        },
+        "note": "窓の施工面積0.8㎡あたり5,000円、上限4万円（内窓・外窓交換・ガラス交換）"
+      }
+    ],
+    "conditions": [
+      "市内に住み、自ら住む既存住宅が対象",
+      "設備の種類ごとに1回限り（過去に同じ種類の補助を受けた人・住宅は対象外）",
+      "市税を完納している",
+      "市の他の補助金とは併用できない"
+    ],
+    "combineWithNational": "yes",
+    "sourceUrl": "https://www.city.numazu.shizuoka.jp/kurashi/todokede/shinsei/item/252e.pdf",
+    "checkedAt": "2026-12-15",
+    "verified": true
   }
 ]
