@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   check:
@@ -36,6 +37,7 @@ jobs:
         run: node scripts/apply-review.mjs
 
       - name: 確認待ちをプルリクエストにする（GitHubからメールが届く。正しければMergeを押すだけ）
+        id: cpr
         if: steps.check.outputs.review != '0'
         uses: peter-evans/create-pull-request@v7
         with:
@@ -45,3 +47,9 @@ jobs:
           commit-message: 週次チェック：確認待ちの変更
           add-paths: |
             src/data/subsidies.json
+
+      - name: データの変更はないが要確認がある（読み取り失敗・国の制度の変化など）ときはIssueで知らせる
+        if: steps.check.outputs.review != '0' && steps.cpr.outputs.pull-request-number == ''
+        run: gh issue create --title "週次チェック：要確認あり（$(date +%F)）" --body-file data/proposed/SUMMARY.md
+        env:
+          GH_TOKEN: ${{ github.token }}

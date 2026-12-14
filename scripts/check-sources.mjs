@@ -17,7 +17,8 @@ const national = await readJSON('src/data/national.json');
 const watch = await readJSON('data/watchlist.json');
 const hashes = await readJSON('data/snapshots/hashes.json', {});
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+// 混雑（503）や回数制限（429）のときは待って再試行し、だめなら軽いモデルに切り替える
+const MODELS = (process.env.GEMINI_MODEL || 'gemini-flash-latest,gemini-flash-lite-latest').split(',');
 const KEY = process.env.GEMINI_API_KEY;
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -41,18 +42,30 @@ async function fetchPage(url) {
 const PROMPT = `あなたは自治体の補助金ページを読み取る係です。個人の住宅向けの設備補助（給湯器・太陽光・蓄電池・V2H・エネファーム・太陽熱・断熱窓）だけを対象に、次の形のJSONだけを返してください。書かれていないことは推測せず null にすること。事業者向けの制度は含めないこと。金額は円の整数、日付は YYYY-MM-DD。
 {"programs":[{"program":"制度名","fiscalYear":2026,"period":{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"},"items":[{"equipment":"ecocute|hybrid|enefarm|solar|battery|v2h|solarThermal|window","amount":{"type":"fixed|perUnit|rate|variable","value":null,"rate":null,"cap":null}}],"combineWithNational":"yes|no|unknown","closed":false}]}`;
 
-async function extractOnce(page) {
-  const parts = page.kind === 'pdf'
-    ? [{ inline_data: { mime_type: 'application/pdf', data: page.buf.toString('base64') } }, { text: PROMPT }]
-    : [{ text: `${PROMPT}\n\n--- ページ本文 ---\n${page.text.slice(0, 60000)}` }];
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+async function callGemini(model, parts) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
     body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } }),
   });
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) { const e = new Error(`Gemini(${model}) HTTP ${res.status}`); e.status = res.status; throw e; }
   const json = await res.json();
-  return normalize(JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text || '{}'));
+  return JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+}
+
+async function extractOnce(page) {
+  const parts = page.kind === 'pdf'
+    ? [{ inline_data: { mime_type: 'application/pdf', data: page.buf.toString('base64') } }, { text: PROMPT }]
+    : [{ text: `${PROMPT}\n\n--- ページ本文 ---\n${page.text.slice(0, 60000)}` }];
+  let last;
+  for (const model of MODELS) {
+    for (const wait of [0, 20000, 60000]) {
+      if (wait) await sleep(wait);
+      try { return normalize(await callGemini(model, parts)); }
+      catch (e) { last = e; if (![429, 500, 503].includes(e.status)) break; }
+    }
+  }
+  throw last;
 }
 
 function normalize(x) {
@@ -128,10 +141,14 @@ for (const t of targets) {
   const touch = () => { const s = nextSubsidies.find((x) => x.id === t.id); if (s) s.checkedAt = today; };
 
   if (before === page.hash) { unchanged.push(t); touch(); continue; }
+  if (t.kind === 'national' && !before) { unchanged.push(t); continue; } // 初回は記録だけ
   if (!KEY || t.kind === 'national') { review.push({ ...t, reason: !KEY ? 'AIキー未設定のため本文の変化だけ検知' : '国の制度は影響が大きいので人が確認' }); continue; }
 
   let ex;
-  try { ex = await extract(page); } catch (e) { review.push({ ...t, reason: `AIの読み取りに失敗：${e.message}` }); continue; }
+  try { ex = await extract(page); } catch (e) {
+    if (before) hashes[t.url] = before; else delete hashes[t.url]; // 来週もう一度読む
+    review.push({ ...t, reason: `AIの読み取りに失敗（来週再試行）：${e.message}` }); continue;
+  }
   const progs = pickProgram(ex.result, t.current);
   if (!progs.length) { review.push({ ...t, reason: '住宅向けの補助が読み取れなかった（終了・ページ移転の可能性）' }); continue; }
 
